@@ -248,3 +248,186 @@ for (const box of document.querySelectorAll('[data-variant-gallery]')) {
     send('outbound_click', { link_domain: a.hostname, link_url: a.href });
   }, true);
 })();
+
+// ---- 询价清单（2026-11-30）：本地存储，无后端、无 cookie、不采集个人信息 ----
+(function () {
+  var KEY = 'qd_shortlist_v1';
+  var BAR_ID = 'sl-bar';
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY) || '[]') || []; } catch (e) { return []; }
+  }
+  function persist(list) {
+    try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {}
+    paint();
+  }
+  function q(sel) {
+    var el = document.querySelector(sel);
+    return el ? el.textContent.trim() : '';
+  }
+  function pageTitle() {
+    var h1 = document.querySelector('main h1') || document.querySelector('h1');
+    if (h1) return h1.textContent.trim();
+    return (document.title || '').split('|')[0].trim();
+  }
+  function currentItem() {
+    var parts = [];
+    var c = q('[data-case-name]'); if (c) parts.push(c);
+    var k = q('[data-crown-name]'); if (k) parts.push(k);
+    var g = q('[data-gallery-name]'); if (g) parts.push(g);
+    var variant = parts.join(' · ');
+    var path = location.pathname.replace(/index\.html$/, '');
+    return {
+      id: path + '|' + variant,
+      title: pageTitle(),
+      variant: variant,
+      url: path,
+      qty: 1
+    };
+  }
+  function indexOf(list, id) {
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return i;
+    return -1;
+  }
+  function track(name, params) {
+    if (typeof window.gtag === 'function') gtag('event', name, params || {});
+  }
+
+  // --- save buttons on product pages ---
+  var buttons = document.querySelectorAll('[data-save]');
+  Array.prototype.forEach.call(buttons, function (btn) {
+    var item = currentItem();
+    var on = indexOf(load(), item.id) >= 0;
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.innerHTML = '<span aria-hidden="true">' + (on ? '★' : '☆') + '</span> ' + (on ? 'Saved to shortlist' : 'Save to shortlist');
+    btn.addEventListener('click', function () {
+      var list = load();
+      var i = indexOf(list, item.id);
+      if (i >= 0) {
+        list.splice(i, 1);
+        btn.setAttribute('aria-pressed', 'false');
+        btn.innerHTML = '<span aria-hidden="true">☆</span> Save to shortlist';
+        track('remove_from_shortlist', { item_title: item.title });
+      } else {
+        var fresh = currentItem();
+        list.push(fresh);
+        btn.setAttribute('aria-pressed', 'true');
+        btn.innerHTML = '<span aria-hidden="true">★</span> Saved to shortlist';
+        track('add_to_shortlist', { item_title: fresh.title, variant: fresh.variant || '' });
+      }
+      persist(list);
+    });
+  });
+
+  // --- floating bar on every page except /shortlist/ ---
+  function paint() {
+    var list = load();
+    var isList = location.pathname.indexOf('/shortlist/') === 0;
+    var bar = document.getElementById(BAR_ID);
+    if (!list.length || isList) {
+      if (bar) bar.parentNode.removeChild(bar);
+      document.body.classList.remove('has-shortlist-bar');
+      return;
+    }
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = BAR_ID;
+      bar.className = 'shortlist-bar';
+      bar.innerHTML = '<span data-sl-count></span>' +
+        '<a class="sl-view" href="/shortlist/">View shortlist</a>' +
+        '<a class="sl-cta" data-sl-send href="https://wa.me/8615914120274">Send on WhatsApp</a>';
+      document.body.appendChild(bar);
+      document.body.classList.add('has-shortlist-bar');
+      bar.querySelector('[data-sl-send]').addEventListener('click', function () {
+        track('submit_shortlist', { channel: 'whatsapp', items: load().length });
+      });
+    }
+    var n = list.length;
+    bar.querySelector('[data-sl-count]').textContent = n + (n === 1 ? ' band saved' : ' bands saved');
+    bar.querySelector('[data-sl-send]').href = 'https://wa.me/8615914120274?text=' + encodeURIComponent(message(list));
+  }
+
+  function message(list) {
+    var lines = ['Hello Qidian Watch Bands,', '', 'I would like a quotation for:', ''];
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i];
+      var qty = it.qty && it.qty > 1 ? ' × ' + it.qty + ' pcs' : '';
+      lines.push((i + 1) + '. ' + it.title + (it.variant ? ' — ' + it.variant : '') + qty);
+    }
+    lines.push('', 'Sent from ' + location.origin + '/shortlist/');
+    return lines.join('\n');
+  }
+
+  // --- /shortlist/ page ---
+  var host = document.querySelector('[data-shortlist]');
+  if (host) {
+    var renderList = function () {
+      var list = load();
+      host.innerHTML = '';
+      if (!list.length) {
+        host.innerHTML = '<p class="sl-empty">Nothing saved yet. Open a product and press ' +
+          '&#8220;Save to shortlist&#8221; to build an inquiry list.</p>';
+      } else {
+        list.forEach(function (it, idx) {
+          var row = document.createElement('div');
+          row.className = 'sl-item';
+          var info = document.createElement('div');
+          var a = document.createElement('a');
+          a.href = it.url; a.textContent = it.title; a.style.fontWeight = '600';
+          info.appendChild(a);
+          if (it.variant) {
+            var v = document.createElement('span');
+            v.textContent = it.variant;
+            info.appendChild(v);
+          }
+          var qty = document.createElement('input');
+          qty.className = 'sl-qty';
+          qty.type = 'number'; qty.min = '1'; qty.step = '1';
+          qty.value = it.qty || 1;
+          qty.setAttribute('aria-label', 'Quantity for ' + it.title);
+          qty.addEventListener('change', function () {
+            var l = load();
+            l[idx].qty = Math.max(1, parseInt(qty.value, 10) || 1);
+            persist(l);
+          });
+          var rm = document.createElement('button');
+          rm.type = 'button'; rm.className = 'sl-remove'; rm.textContent = 'Remove';
+          rm.addEventListener('click', function () {
+            var l = load();
+            l.splice(idx, 1);
+            track('remove_from_shortlist', { item_title: it.title });
+            persist(l);
+            renderList();
+          });
+          row.appendChild(info); row.appendChild(qty); row.appendChild(rm);
+          host.appendChild(row);
+        });
+      }
+      var wa = document.getElementById('sl-wa');
+      var mail = document.getElementById('sl-mail');
+      var clear = document.getElementById('sl-clear');
+      if (wa) wa.href = 'https://wa.me/8615914120274?text=' + encodeURIComponent(message(list));
+      if (mail) {
+        mail.href = 'mailto:marvin@szqidian.net?subject=' + encodeURIComponent('Watch band quotation request') +
+          '&body=' + encodeURIComponent(message(list));
+      }
+      if (clear) clear.hidden = !list.length;
+    };
+    var waBtn = document.getElementById('sl-wa');
+    var mailBtn = document.getElementById('sl-mail');
+    var clearBtn = document.getElementById('sl-clear');
+    [waBtn, mailBtn].forEach(function (el, i) {
+      if (!el) return;
+      el.addEventListener('click', function () {
+        track('submit_shortlist', { channel: i === 0 ? 'whatsapp' : 'email', items: load().length });
+      });
+    });
+    if (clearBtn) {
+      clearBtn.addEventListener('click', function () { persist([]); renderList(); });
+    }
+    renderList();
+    window.addEventListener('storage', function (e) { if (e.key === KEY) renderList(); });
+  }
+
+  paint();
+})();
