@@ -328,5 +328,7 @@ body.has-shortlist-bar{padding-bottom:78px}
 /* --- 版面收口（2026-12-01，用户反馈「看着散」） --- */
 /* 5 个材质卡排 3 列会剩 2 张、第二行空一格；宽屏一行排满 */
 @media(min-width:1080px){.pic-grid--materials{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* 全索引 7 个单品：4 列比 3 列少留空 */
+@media(min-width:1080px){.pic-grid--all{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* FAQ 折叠行的「＋」原来 float 到 1000px 宽的最右边，离问题太远；收成正文同宽 */
 .fold{max-width:70ch}
