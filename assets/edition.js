@@ -257,6 +257,19 @@ for (const box of document.querySelectorAll('[data-variant-gallery]')) {
   function load() {
     try { return JSON.parse(localStorage.getItem(KEY) || '[]') || []; } catch (e) { return []; }
   }
+  // 一次性迁移（2026-12-01）：宽度已从站点移除，清掉旧条目里的 width 字段和 id 尾巴
+  (function dropLegacyWidth() {
+    var list = load(), hit = false, seen = {}, out = [];
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i];
+      if (!it || !('width' in it)) { out.push(it); continue; }
+      hit = true;
+      delete it.width;
+      it.id = String(it.id || '').replace(/\|[^|]*$/, '');
+      if (!seen[it.id]) { seen[it.id] = 1; out.push(it); }
+    }
+    if (hit) { try { localStorage.setItem(KEY, JSON.stringify(out)); } catch (e) {} }
+  })();
   function persist(list) {
     try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {}
     paint();
@@ -276,14 +289,12 @@ for (const box of document.querySelectorAll('[data-variant-gallery]')) {
     var k = q('[data-crown-name]'); if (k) parts.push(k);
     var g = q('[data-gallery-name]'); if (g) parts.push(g);
     var variant = parts.join(' · ');
-    var w = (window.__QD_WIDTH__ ? window.__QD_WIDTH__() : '') || '';
     var photo = document.querySelector('[data-gallery-photo]');
     var path = location.pathname.replace(/index\.html$/, '');
     return {
-      id: path + '|' + variant + '|' + w,
+      id: path + '|' + variant,
       title: pageTitle(),
       variant: variant,
-      width: w,
       img: photo ? photo.getAttribute('src') : '',
       url: path,
       qty: 1
@@ -356,8 +367,7 @@ for (const box of document.querySelectorAll('[data-variant-gallery]')) {
     for (var i = 0; i < list.length; i++) {
       var it = list[i];
       var qty = it.qty && it.qty > 1 ? ' × ' + it.qty + ' pcs' : '';
-      var w = it.width ? ' · ' + (it.width === 'unsure' ? 'width to confirm' : it.width + ' mm') : '';
-      lines.push((i + 1) + '. ' + it.title + (it.variant ? ' — ' + it.variant : '') + w + qty);
+      lines.push((i + 1) + '. ' + it.title + (it.variant ? ' — ' + it.variant : '') + qty);
     }
     lines.push('', 'Sent from ' + location.origin + '/shortlist/');
     return lines.join('\n');
@@ -385,29 +395,6 @@ for (const box of document.querySelectorAll('[data-variant-gallery]')) {
             v.textContent = it.variant;
             info.appendChild(v);
           }
-          var wl = document.createElement('label');
-          wl.className = 'sl-width';
-          wl.textContent = 'Width';
-          var wsel = document.createElement('select');
-          wsel.className = 'sl-width-select';
-          wsel.setAttribute('aria-label', 'Width for ' + it.title);
-          [['', 'not set'], ['16', '16 mm'], ['18', '18 mm'], ['20', '20 mm'],
-           ['22', '22 mm'], ['24', '24 mm'], ['unsure', 'not sure']].forEach(function (opt) {
-            var o = document.createElement('option');
-            o.value = opt[0];
-            o.textContent = opt[1];
-            if ((it.width || '') === opt[0]) o.selected = true;
-            wsel.appendChild(o);
-          });
-          wsel.addEventListener('change', function () {
-            var l = load();
-            l[idx].width = wsel.value;
-            l[idx].id = l[idx].id + '|w' + wsel.value;
-            persist(l);
-            renderList();
-          });
-          wl.appendChild(wsel);
-          info.appendChild(wl);
           if (it.img) {
             var im = document.createElement('img');
             im.className = 'sl-thumb';
@@ -469,65 +456,3 @@ for (const box of document.querySelectorAll('[data-variant-gallery]')) {
   paint();
 })();
 
-// ---- 宽度选择器（2026-12-01）：选中的宽度自动带进询盘文案 ----
-(function () {
-  var group = document.querySelector('[data-width-group]');
-  if (!group) return;
-  var KEY = 'qd_width_v1';
-  var label = document.querySelector('[data-width-label]');
-  var chips = group.querySelectorAll('[data-width]');
-  var state = '';
-  try { state = localStorage.getItem(KEY) || ''; } catch (e) {}
-
-  function paint() {
-    Array.prototype.forEach.call(chips, function (c) {
-      c.setAttribute('aria-pressed', String(c.getAttribute('data-width') === state));
-    });
-    if (label) {
-      label.textContent = state === 'unsure' ? 'not sure yet' : (state ? state + ' mm' : 'choose');
-    }
-  }
-  function value() { return state; }
-  window.__QD_WIDTH__ = value;
-
-  function setWidth(v, silent) {
-    state = v;
-    try { localStorage.setItem(KEY, v); } catch (e) {}
-    paint();
-    if (!silent && typeof window.gtag === 'function') {
-      gtag('event', 'select_width', { width_value: v, page_path: location.pathname });
-    }
-  }
-
-  Array.prototype.forEach.call(chips, function (c) {
-    c.addEventListener('click', function () { setWidth(c.getAttribute('data-width')); });
-  });
-  paint();
-
-  function withWidth(href) {
-    if (!state) return href;
-    var text = state === 'unsure' ? 'Width: to be confirmed' : 'Width: ' + state + ' mm';
-    if (href.indexOf('mailto:') === 0) {
-      var subj = /[?&]subject=([^&]*)/.exec(href);
-      var body = 'body=' + encodeURIComponent(text);
-      var base = href.split('?')[0];
-      return base + '?' + (subj ? 'subject=' + subj[1] + '&' : '') + body;
-    }
-    if (href.indexOf('https://wa.me/') === 0) {
-      return href.split('?')[0] + '?text=' + encodeURIComponent(text);
-    }
-    return href;
-  }
-
-  document.addEventListener('click', function (e) {
-    var a = e.target.closest ? e.target.closest('a[href]') : null;
-    if (!a || !state) return;
-    var href = a.getAttribute('href') || '';
-    if (href.indexOf('mailto:') !== 0 && href.indexOf('https://wa.me/') !== 0) return;
-    var target = withWidth(href);
-    if (target === href) return;
-    e.preventDefault();
-    if (href.indexOf('mailto:') === 0) location.href = target;
-    else window.open(target, '_blank', 'noopener,noreferrer');
-  }, true);
-})();
