@@ -332,5 +332,38 @@ body.has-shortlist-bar{padding-bottom:78px}
 @media(min-width:1080px){.pic-grid--all{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* 首页尼龙块限宽，别把询盘表单推走 */
 .home-nylon .sku-feature-media img{max-width:420px;margin:0 auto}
+
+/* ============ 板块系统（2026-12-01） ============
+   问题：全站每个 section 同一套骨架、同一档间距、边界只有一条 1px 线，
+   手机塌成单栏后没有任何"块"的界线，扫起来像一份长文档。
+   解法：① 每一节统一铜橙短线起手 ② 手机端每节变白卡片（纸底上分块）
+        ③ 询盘块用浅米色，成为视觉终点。 */
+
+/* ① 起手式：所有 eyebrow 前统一一根 22px 铜橙短线 */
+.eyebrow i{display:inline-block;background:var(--pine);width:22px;height:2px;border-radius:1px;
+  margin:0 10px 4px 0;vertical-align:middle}
+.eyebrow:not(:has(i)):before{content:"";display:inline-block;width:22px;height:2px;border-radius:1px;
+  background:var(--pine);margin:0 10px 4px 0;vertical-align:middle}
+
+/* ② 手机端：每一节成为独立白卡，块与块之间留纸色缝隙 */
+@media(max-width:760px){
+  main .section:not(.feature){
+    background:#fff;border:1px solid var(--line);border-radius:4px;
+    padding:22px 15px;margin:14px 0;
+  }
+  main .section:not(.feature)>.eyebrow{margin-top:0}
+  main .section .section-head{align-items:flex-start}
+  /* ③ 询盘块：浅米色，视觉终点 */
+  main .section.quote{background:var(--soft);padding-bottom:22px}
+  main .section>h2{margin-bottom:14px}
+  /* 没有 eyebrow 的节，也在左上角给一根铜橙短线，保证每块起手一致 */
+  main .section>h2:first-child:before{content:"";display:block;width:22px;height:2px;border-radius:1px;
+    background:var(--pine);margin-bottom:12px}
+  main .section table{font-size:14.5px}
+  main .section .specs th,main .section .specs td{padding:10px 8px}
+}
+/* 桌面上询盘块也收成浅米色面板，跟其余小节区分 */
+.quote.section{background:var(--soft);padding:34px clamp(20px,3.4vw,44px)}
+.quote.section>.eyebrow:first-child{margin-top:0}
 /* FAQ 折叠行的「＋」原来 float 到 1000px 宽的最右边，离问题太远；收成正文同宽 */
 .fold{max-width:70ch}
