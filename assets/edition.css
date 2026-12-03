@@ -328,10 +328,26 @@ body.has-shortlist-bar{padding-bottom:78px}
 /* --- 版面收口（2026-12-01，用户反馈「看着散」） --- */
 /* 5 个材质卡排 3 列会剩 2 张、第二行空一格；宽屏一行排满 */
 @media(min-width:1080px){.pic-grid--materials{grid-template-columns:repeat(5,minmax(0,1fr))}}
-/* 全索引 7 个单品：4 列比 3 列少留空 */
-@media(min-width:1080px){.pic-grid--all{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* 全索引 7 个单品：4 列比 3 列少留空；9 个时 3 列正好 3×3 */
+@media(min-width:1080px){.pic-grid--all{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* 首页尼龙块限宽，别把询盘表单推走 */
 .home-nylon .sku-feature-media img{max-width:420px;margin:0 auto}
+
+/* --- 组页紧凑卡片（2026-12-03）---
+   组页到第 3 款就不再适合 .sku-feature 大块（每块≈1 屏）。
+   判据与三档版式见 站结构与上架.md §十：手机超过 3 屏就换这一套。 */
+.sku-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.6vw,34px);margin:26px 0 0}
+.sku-card{display:block;border-top:1px solid var(--line);padding-top:14px}
+.sku-card img{width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;mix-blend-mode:multiply;display:block}
+.sku-card h3{font-size:var(--t-h3);letter-spacing:-.02em;margin:12px 0 8px}
+.sku-card p{font-size:var(--t-meta);color:var(--muted);margin:0 0 6px;max-width:46ch}
+.sku-card .fine{margin:0 0 10px}
+.sku-card:hover h3{color:var(--pine)}
+@media(max-width:900px){
+  .sku-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 18px}
+  .sku-card h3{font-size:17px;margin:9px 0 6px}
+  .sku-card p{font-size:12.5px}
+}
 
 /* ============ 板块系统（2026-12-01） ============
    问题：全站每个 section 同一套骨架、同一档间距、边界只有一条 1px 线，
