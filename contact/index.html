@@ -25,8 +25,7 @@
       "Quantity: "+val(f,"quantity"),"","Details:",val(f,"message")];
     var note=f.querySelector("[data-form-note]");
     window.location.href="mailto:"+EMAIL+"?subject="+encodeURIComponent("Watch band enquiry")+
-      "&body="+encodeURIComponent(lines.join("
-"));
+      "&body="+encodeURIComponent(lines.join("\n"));
     if(note){note.innerHTML="Your mail app should open with these details. If nothing opened, write to <a class=\"link\" href=\"mailto:"+EMAIL+"\">"+EMAIL+"</a> &mdash; or use WhatsApp.";}
   }
   document.querySelectorAll("form[data-inquiry]").forEach(function(f){
