@@ -44,7 +44,8 @@ function enquiryLink(form, channel) {
 }
 if (sampleForm) { sampleForm.addEventListener('change', refreshSelection); refreshSelection(); }
 for (const form of [sampleForm, briefForm]) {
-  if (!form) continue;
+  // 新询盘表单（data-inquiry）走原生 POST，交给后端，不在这里拼 mailto
+  if (!form || form.hasAttribute('data-inquiry')) continue;
   form.addEventListener('submit', event => {
     event.preventDefault();
     const channel = event.submitter?.value || 'email';
