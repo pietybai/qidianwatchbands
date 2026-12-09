@@ -32,7 +32,12 @@
   document.querySelectorAll("form[data-inquiry]").forEach(function(f){
     f.addEventListener("submit",function(e){
       var key=val(f,"access_key");
-      if(key.indexOf("REPLACE_")===0){e.preventDefault();draft(f);}
+      if(key.indexOf("REPLACE_")===0){e.preventDefault();draft(f);return;}
+      var em=val(f,"email");
+      if(em && !f.querySelector('[name="replyto"]')){
+        var i=document.createElement("input");
+        i.type="hidden"; i.name="replyto"; i.value=em; f.appendChild(i);
+      }
     });
   });
 })();
