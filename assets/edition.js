@@ -456,3 +456,33 @@ for (const box of document.querySelectorAll('[data-variant-gallery]')) {
   paint();
 })();
 
+
+/* analytics consent banner (Consent Mode v2) */
+(function () {
+  var KEY = 'consent-analytics';
+  function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function update(v) {
+    try { localStorage.setItem(KEY, v); } catch (e) {}
+    if (typeof gtag === 'function') {
+      gtag('consent', 'update', { analytics_storage: v === 'granted' ? 'granted' : 'denied' });
+    }
+    var el = document.getElementById('consent'); if (el) el.remove();
+  }
+  var v = stored();
+  if (v === 'granted' && typeof gtag === 'function') {
+    gtag('consent', 'update', { analytics_storage: 'granted' });
+  }
+  if (v || !document.body) return;
+  var box = document.createElement('div');
+  box.id = 'consent'; box.className = 'consent';
+  box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Analytics choice');
+  box.innerHTML = '<p>We use Google Analytics to see which pages are useful. No advertising cookies. '
+    + '<a class="link" href="/privacy/">Privacy policy</a></p>'
+    + '<div class="actions"><button type="button" class="button" data-consent="granted">Allow analytics</button>'
+    + '<button type="button" class="secondary" data-consent="denied">Decline</button></div>';
+  document.body.appendChild(box);
+  box.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-consent]');
+    if (b) update(b.getAttribute('data-consent'));
+  });
+})();
