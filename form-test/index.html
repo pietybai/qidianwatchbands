@@ -1,20 +1,17 @@
 <!doctype html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="robots" content="noindex,nofollow">
 <title>Form endpoint test</title></head>
-<body><pre id="out">pending</pre>
-<script>
-fetch('https://api.web3forms.com/submit', {
-  method: 'POST',
-  headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
-  body: JSON.stringify({
-    access_key: 'c821f171-64f1-4168-b25b-4b78977c45db',
-    subject: 'TEST - qidianwatchbands.com form endpoint',
-    from_name: 'qidianwatchbands.com',
-    name: 'Qidian endpoint test',
-    email: 'marvin@szqidian.net',
-    message: 'Automated endpoint check from the deployed site. No action needed.'
-  })
-}).then(function (r) { return r.text(); })
-  .then(function (t) { document.getElementById('out').textContent = 'OK ' + t; })
-  .catch(function (e) { document.getElementById('out').textContent = 'ERR ' + e; });
-</script></body></html>
+<body>
+<form id="f" action="https://api.web3forms.com/submit" method="POST">
+  <input type="hidden" name="access_key" value="c821f171-64f1-4168-b25b-4b78977c45db">
+  <input type="hidden" name="subject" value="TEST - native post from deployed site">
+  <input type="hidden" name="from_name" value="qidianwatchbands.com">
+  <input type="hidden" name="redirect" value="https://www.qidianwatchbands.com/form-test/?sent=1">
+  <input type="hidden" name="name" value="Qidian native test">
+  <input type="hidden" name="email" value="marvin@szqidian.net">
+  <input type="hidden" name="message" value="Native form POST check. No action needed.">
+  <button type="submit">submit</button>
+</form>
+<pre id="out">waiting</pre>
+<script>document.getElementById('f').submit();</script>
+</body></html>
