@@ -390,3 +390,6 @@ body.has-shortlist-bar{padding-bottom:78px}
 .consent .actions{gap:10px}
 .consent button{min-height:38px;padding:7px 14px;font-size:14px}
 @media(max-width:660px){.consent{left:12px;right:12px;bottom:12px;padding:14px}}
+
+/* Chrome autofill: keep the field on the paper palette */
+input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #fff inset;-webkit-text-fill-color:var(--ink);transition:background-color 9999s ease-out}
