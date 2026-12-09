@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="robots" content="noindex,nofollow">
+<title>Form endpoint test</title></head>
+<body><pre id="out">pending</pre>
+<script>
+fetch('https://api.web3forms.com/submit', {
+  method: 'POST',
+  headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+  body: JSON.stringify({
+    access_key: 'c821f171-64f1-4168-b25b-4b78977c45db',
+    subject: 'TEST - qidianwatchbands.com form endpoint',
+    from_name: 'qidianwatchbands.com',
+    name: 'Qidian endpoint test',
+    email: 'marvin@szqidian.net',
+    message: 'Automated endpoint check from the deployed site. No action needed.'
+  })
+}).then(function (r) { return r.text(); })
+  .then(function (t) { document.getElementById('out').textContent = 'OK ' + t; })
+  .catch(function (e) { document.getElementById('out').textContent = 'ERR ' + e; });
+</script></body></html>
