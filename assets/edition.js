@@ -71,6 +71,8 @@ for (const box of document.querySelectorAll('[data-gallery]')) {
 
 // 产品页三维变体：壳色 / 表冠 / 颜色，主图 + 左栏缩略图（2026-11-26）
 for (const box of document.querySelectorAll('[data-variant-gallery]')) {
+  // Only the full-wrap programme has this dedicated legacy gallery.
+  if (!box.hasAttribute('data-wired')) continue;
   const SETS = {"black": {"12": {"Orange": "orange-12-black.webp", "White": "white-12-black.webp", "Pink": "pink-12-black.webp", "Red": "red-12-black.webp", "Green": "green-12-black.webp", "Yellow": "yellow-12-black.webp", "Light blue": "light-blue-12-black.webp", "Navy blue": "navy-blue-12-black.webp", "Grey blue": "grey-blue-12-black.webp", "Mint green": "mint-green-12-black.webp", "Black": "black-12-black.webp"}, "3": {"Orange": "orange-3-black.webp", "White": "white-3-black.webp", "Pink": "pink-3-black.webp", "Red": "red-3-black.webp", "Green": "green-3-black.webp", "Yellow": "yellow-3-black.webp", "Light blue": "light-blue-3-black.webp", "Navy blue": "navy-blue-3-black.webp", "Grey blue": "grey-blue-3-black.webp", "Mint green": "mint-green-3-black.webp", "Black": "black-3-black.webp"}}, "rose": {"12": {"Orange": "orange-12-rose.webp", "White": "white-12-rose.webp", "Pink": "pink-12-rose.webp", "Red": "red-12-rose.webp", "Green": "green-12-rose.webp", "Yellow": "yellow-12-rose.webp", "Light blue": "light-blue-12-rose.webp", "Navy blue": "navy-blue-12-rose.webp", "Grey blue": "grey-blue-12-rose.webp", "Mint green": "mint-green-12-rose.webp", "Black": "black-12-rose.webp"}, "3": {"Orange": "orange-3-rose.webp", "White": "white-3-rose.webp", "Pink": "pink-3-rose.webp", "Red": "red-3-rose.webp", "Green": "green-3-rose.webp", "Yellow": "yellow-3-rose.webp", "Light blue": "light-blue-3-rose.webp", "Navy blue": "navy-blue-3-rose.webp", "Grey blue": "grey-blue-3-rose.webp", "Mint green": "mint-green-3-rose.webp", "Black": "black-3-rose.webp"}}, "silver": {"12": {"Orange": "orange-12-silver.webp", "White": "white-12-silver.webp", "Pink": "pink-12-silver.webp", "Red": "red-12-silver.webp", "Green": "green-12-silver.webp", "Yellow": "yellow-12-silver.webp", "Light blue": "light-blue-12-silver.webp", "Navy blue": "navy-blue-12-silver.webp", "Grey blue": "grey-blue-12-silver.webp", "Mint green": "mint-green-12-silver.webp", "Black": "black-12-silver.webp"}, "3": {"White": "white-3-silver.webp"}}};
   const MAIN = ["main-01.webp", "main-02.webp", "main-03.webp", "main-04.webp", "main-05.webp", "main-06.webp", "main-07.webp"];
   const photo = box.querySelector('[data-gallery-photo]');
@@ -131,9 +133,9 @@ for (const box of document.querySelectorAll('[data-variant-gallery]')) {
     if (!b.disabled) { state.crown = b.dataset.crown; render(); }
   }));
   mainThumbs.forEach(t => t.addEventListener('click', () => {
+    setMain(t.dataset.photo, 'Full-wrap case band for Royal Pop');
     mainThumbs.forEach(x => x.setAttribute('aria-pressed', 'false'));
     t.setAttribute('aria-pressed', 'true');
-    setMain(t.dataset.photo, 'Full-wrap case band for Royal Pop');
   }));
   render();
 }
@@ -201,9 +203,10 @@ for (const box of document.querySelectorAll('[data-variant-gallery]')) {
     render();
   }));
   mainThumbs.forEach(t => t.addEventListener('click', () => {
+    const thumbImg = t.querySelector('img');
+    setMain(t.dataset.photo, thumbImg ? thumbImg.alt : cfg.title);
     mainThumbs.forEach(x => x.setAttribute('aria-pressed', 'false'));
     t.setAttribute('aria-pressed', 'true');
-    setMain(t.dataset.photo, cfg.title);
   }));
   render();
 }
