@@ -490,3 +490,45 @@ for (const box of document.querySelectorAll('[data-variant-gallery]')) {
     if (b) update(b.getAttribute('data-consent'));
   });
 })();
+
+
+/* copyable inquiry template (2026-12-21) */
+(function () {
+  function statusFor(btn) {
+    var card = btn.closest ? btn.closest('.brief-card') : null;
+    return card ? card.querySelector('[data-copy-status]') : null;
+  }
+  document.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('[data-copy]') : null;
+    if (!btn) return;
+    var target = document.querySelector(btn.getAttribute('data-copy'));
+    if (!target) return;
+    var text = target.textContent || '';
+    var status = statusFor(btn);
+    function report(ok) {
+      if (!status) return;
+      status.textContent = ok
+        ? 'Copied to clipboard.'
+        : 'Copy did not work. Select the template text above and copy it manually.';
+    }
+    function fallback() {
+      try {
+        var range = document.createRange();
+        range.selectNodeContents(target);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        var ok = document.execCommand('copy');
+        sel.removeAllRanges();
+        report(ok);
+      } catch (err) {
+        report(false);
+      }
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { report(true); }, fallback);
+    } else {
+      fallback();
+    }
+  });
+})();

@@ -393,3 +393,27 @@ body.has-shortlist-bar{padding-bottom:78px}
 
 /* Chrome autofill: keep the field on the paper palette */
 input:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #fff inset;-webkit-text-fill-color:var(--ink);transition:background-color 9999s ease-out}
+
+/* 2026-12-21 trust & conversion: hero facts + copyable inquiry template */
+.hero-copy .lead{margin-bottom:18px}
+.hero-facts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px;padding:0;list-style:none;max-width:58ch}
+.hero-facts li{padding:5px 10px;border:1px solid var(--line);border-radius:3px;background:var(--soft);color:var(--ink);font-size:13px;font-weight:600;line-height:1.4}
+.brief-card{margin-top:var(--sp-block);max-width:980px;padding:22px clamp(16px,2.4vw,28px);background:var(--soft);border:1px solid var(--line);border-radius:4px}
+.brief-card>.eyebrow:first-child{margin-top:0}
+.brief-card h3{margin:0 0 8px;font-size:var(--t-num);letter-spacing:-.025em}
+.brief-card .fine{max-width:72ch}
+.brief-text{max-width:100%;margin:14px 0 0;padding:15px 18px;border:1px solid var(--line);border-radius:3px;background:#fff;color:var(--ink);font:14px/1.6 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.copy-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:14px}
+.copy-actions .button,.copy-actions .secondary{min-height:42px;padding:8px 16px}
+.copy-actions [data-copy-status]{margin:0}
+.copy-actions [data-copy-status]:empty{display:none}
+@media(max-width:660px){
+  .hero-facts{gap:6px;margin-bottom:20px}
+  .hero-facts li{font-size:12px;padding:4px 8px}
+  .brief-card{padding:18px 14px}
+  .brief-text{padding:12px 13px;font-size:13px}
+}
+
+
+/* keep hidden honeypot from widening layout on mobile */
+input.sr,select.sr,textarea.sr{width:1px;height:1px;min-width:0;min-height:0;padding:0;margin:0;border:0}
