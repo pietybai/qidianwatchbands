@@ -40,7 +40,7 @@ function enquiryLink(form, channel) {
   }
   lines.push('Quantity: ' + (data.get('quantity') ? data.get('quantity') + ' pc(s)' : 'To be confirmed'));
   const message = encodeURIComponent(lines.join('\n'));
-  return channel === 'wa' ? 'https://wa.me/8615914120274?text=' + message : 'mailto:marvin@szqidian.net?subject=' + encodeURIComponent(subject) + '&body=' + message;
+  return channel === 'wa' ? 'https://wa.me/8615914120274?text=' + message : 'mailto:sales@qidianwatchbands.com?subject=' + encodeURIComponent(subject) + '&body=' + message;
 }
 if (sampleForm) { sampleForm.addEventListener('change', refreshSelection); refreshSelection(); }
 for (const form of [sampleForm, briefForm]) {
@@ -436,7 +436,7 @@ for (const box of document.querySelectorAll('[data-variant-gallery]')) {
       var clear = document.getElementById('sl-clear');
       if (wa) wa.href = 'https://wa.me/8615914120274?text=' + encodeURIComponent(message(list));
       if (mail) {
-        mail.href = 'mailto:marvin@szqidian.net?subject=' + encodeURIComponent('Watch band quotation request') +
+        mail.href = 'mailto:sales@qidianwatchbands.com?subject=' + encodeURIComponent('Watch band quotation request') +
           '&body=' + encodeURIComponent(message(list));
       }
       if (clear) clear.hidden = !list.length;
