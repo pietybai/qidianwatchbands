@@ -159,14 +159,15 @@ p{font-size:var(--t-body);line-height:1.6}
 @media(max-width:900px){.section--prose{grid-template-columns:1fr}.section--prose>.eyebrow,.section--prose>h2,.section--prose>.prose-body{grid-column:1;grid-row:auto}}
 
 /* 数字带（2026-11-24）：把样品量、批量、两个工期摊成一行大字 */
+/* 数字带居中（2026-12-29）：四格数字与说明上下左右居中 */
 .figures{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);margin:36px 0 0}
-.figures .figure{border-right:1px solid var(--line);padding:18px 20px 2px 0}
+.figures .figure{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border-right:1px solid var(--line);padding:18px 12px}
 .figures .figure:last-child{border-right:0}
 .figures .figure b{display:block;font-size:clamp(26px,2.6vw,36px);line-height:1.02;letter-spacing:-.035em;font-weight:550;color:var(--ink)}
 .figures .figure span{display:block;font-size:var(--t-meta);color:var(--muted);margin-top:5px}
 @media(max-width:660px){
   .figures{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:26px}
-  .figures .figure{padding:13px 14px 2px 0}
+  .figures .figure{padding:14px 8px}
   .figures .figure:nth-child(2n){border-right:0}
 }
 
