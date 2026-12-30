@@ -225,6 +225,9 @@ for (const box of document.querySelectorAll('[data-variant-gallery]')) {
   function linkLabel(a) {
     return (a.textContent || a.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 60);
   }
+  function isWhatsAppHost(hostname) {
+    return /^(?:wa\.me|(?:[a-z0-9-]+\.)*whatsapp\.com)$/i.test(hostname);
+  }
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
     if (!a) return;
@@ -233,7 +236,7 @@ for (const box of document.querySelectorAll('[data-variant-gallery]')) {
     try { url = new URL(href, location.href); } catch (err) { return; }
     if (url.protocol === 'mailto:') {
       send('email_click', { link_text: linkLabel(a) });
-    } else if (/^(?:wa\.me|(?:[a-z0-9-]+\.)*whatsapp\.com)$/i.test(url.hostname)) {
+    } else if (isWhatsAppHost(url.hostname)) {
       send('whatsapp_click', { link_text: linkLabel(a) });
     }
   }, true);
@@ -259,7 +262,9 @@ for (const box of document.querySelectorAll('[data-variant-gallery]')) {
   }, true);
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('a[href^="http"]') : null;
-    if (!a || a.hostname === location.hostname) return;
+    // WhatsApp clicks are measured by whatsapp_click; sending outbound_click in the
+    // same tick makes gtag drop both custom events.
+    if (!a || a.hostname === location.hostname || isWhatsAppHost(a.hostname)) return;
     send('outbound_click', { link_domain: a.hostname, link_url: a.href });
   }, true);
   // Web3Forms 只在接收成功后按 hidden redirect 跳到 /thank-you/?form=…
