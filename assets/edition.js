@@ -211,7 +211,9 @@ for (const box of document.querySelectorAll('[data-variant-gallery]')) {
   render();
 }
 
-// ---- GA4 事件（2026-11-27）：只记行为，不记任何个人信息 ----
+// ---- GA4 事件（2026-12-30 修订）：只记行为，不记任何个人信息 ----
+// generate_lead 只在 Web3Forms 成功跳转到 thank-you 后触发。
+// mailto 点击只算 email_click，WhatsApp 打开算 whatsapp_click。
 (function () {
   if (typeof window.gtag !== 'function') return;
   var page = location.pathname;
@@ -220,18 +222,27 @@ for (const box of document.querySelectorAll('[data-variant-gallery]')) {
     if (name === 'generate_lead') params.transport_type = 'beacon';
     gtag('event', name, params);
   }
+  function linkLabel(a) {
+    return (a.textContent || a.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 60);
+  }
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
     if (!a) return;
     var href = a.getAttribute('href') || '';
-    if (href.indexOf('mailto:') === 0) send('generate_lead', { method: 'email' });
-    else if (href.indexOf('https://wa.me/') === 0) send('generate_lead', { method: 'whatsapp' });
+    var url;
+    try { url = new URL(href, location.href); } catch (err) { return; }
+    if (url.protocol === 'mailto:') {
+      send('email_click', { link_text: linkLabel(a) });
+    } else if (/^(?:wa\.me|(?:[a-z0-9-]+\.)*whatsapp\.com)$/i.test(url.hostname)) {
+      send('whatsapp_click', { link_text: linkLabel(a) });
+    }
   }, true);
   document.addEventListener('submit', function (e) {
     var f = e.target;
-    if (!f || !f.id) return;
+    if (!f || !f.id || f.hasAttribute('data-inquiry')) return;
     var channel = e.submitter && e.submitter.value;
-    send('generate_lead', { method: channel === 'wa' ? 'whatsapp' : 'email', form: f.id });
+    if (channel === 'wa') send('whatsapp_click', { link_text: 'form:' + f.id });
+    else if (channel === 'email') send('email_click', { link_text: 'form:' + f.id });
   }, true);
   document.addEventListener('change', function (e) {
     var t = e.target;
@@ -251,6 +262,19 @@ for (const box of document.querySelectorAll('[data-variant-gallery]')) {
     if (!a || a.hostname === location.hostname) return;
     send('outbound_click', { link_domain: a.hostname, link_url: a.href });
   }, true);
+  // Web3Forms 只在接收成功后按 hidden redirect 跳到 /thank-you/?form=…
+  if (page.replace(/\/+$/, '') === '/thank-you') {
+    var source = new URLSearchParams(location.search).get('form');
+    if (source === 'contact' || source === 'home') {
+      send('generate_lead', {
+        form_id: 'brief',
+        form_source: source,
+        source_page: source === 'home' ? '/' : '/' + source + '/'
+      });
+      // Remove the marker after queuing the event so a refresh does not recount it.
+      if (window.history && history.replaceState) history.replaceState(null, '', page);
+    }
+  }
 })();
 
 // ---- 询价清单（2026-11-30）：本地存储，无后端、无 cookie、不采集个人信息 ----
